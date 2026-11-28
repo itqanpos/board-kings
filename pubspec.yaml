@@ -32,3 +32,8 @@ flutter:
     - assets/images/avatars/sara.png
     - assets/images/avatars/mohammed.png
     - assets/images/avatars/ali.png
+    - assets/images/board_kings/ludo/pawns/
+    - assets/images/board_kings/ludo/dice/
+    - assets/images/board_kings/boards/
+    - assets/images/board_kings/domino/
+    - assets/images/board_kings/store/

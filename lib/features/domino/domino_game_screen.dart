@@ -526,14 +526,14 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
                     child: Container(
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topRight,
-                          end: Alignment.bottomLeft,
-                          colors: [
-                            _tableFill(_tableSkin),
-                            Color.lerp(_tableFill(_tableSkin), ink, 0.3)!,
-                            _tableFill(_tableSkin),
-                          ],
+                        color: _tableFill(_tableSkin),
+                        image: DecorationImage(
+                          image: AssetImage(_tableTexture(_tableSkin)),
+                          fit: BoxFit.cover,
+                          colorFilter: ColorFilter.mode(
+                            Colors.black.withOpacity(0.3),
+                            BlendMode.darken,
+                          ),
                         ),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: _skinAccent(_tableSkin.replaceFirst('domino_table_', '')).withOpacity(0.72)),
@@ -944,7 +944,16 @@ Color _skinAccent(String style) => switch (style) {
       _ => aqua,
     };
 
-Color _tableFill(String id) => switch (id) {
+  String _tableTexture(String id) => switch (id) {
+        'domino_table_oak' || 'domino_table_desert' =>
+          'assets/images/board_kings/boards/texture_wood.webp',
+        'domino_table_winter' =>
+          'assets/images/board_kings/boards/texture_crystal.webp',
+        _ => 'assets/images/board_kings/domino/table_ebony.webp',
+      };
+
+  Color _tableFill(String id) => switch (id) {
+
       'domino_table_oak' => const Color(0xFF403126),
       'domino_table_marble' => const Color(0xFF1C2734),
       'domino_table_royal' => const Color(0xFF382A2B),

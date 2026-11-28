@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:board_kings/features/ludo/engine/ludo_engine.dart';
 import 'package:board_kings/ludo_engine.dart' as board;
 import 'package:flutter_test/flutter_test.dart';
@@ -31,7 +33,8 @@ LudoGameState stateWith({
 
 void main() {
   group('Ludo board coordinates', () {
-    test('maps relative progress to the correct color-specific track square', () {
+    test('maps relative progress to the correct color-specific track square',
+        () {
       expect(board.LudoEngine.getAbsoluteTrackPosition('red', 0), 0);
       expect(board.LudoEngine.getAbsoluteTrackPosition('green', 0), 13);
       expect(board.LudoEngine.getAbsoluteTrackPosition('yellow', 0), 26);
@@ -46,7 +49,8 @@ void main() {
       expect(board.LudoEngine.getTokenCoords('blue', 0, 0), [13.0, 8.0]);
     });
 
-    test('gives every piece in a shared track square its own visual position', () {
+    test('gives every piece in a shared track square its own visual position',
+        () {
       final positions = [
         for (var index = 0; index < 4; index++)
           board.LudoEngine.getTokenCoords(
@@ -67,7 +71,9 @@ void main() {
       expect(board.LudoEngine.getTokenCoords('red', 0, 0), [6.0, 13.0]);
     });
 
-    test('offsets mixed-color pieces sharing one absolute square without changing progress', () {
+    test(
+        'offsets mixed-color pieces sharing one absolute square without changing progress',
+        () {
       final redPoint = board.LudoEngine.getTokenCoords(
         'red',
         0,
@@ -95,7 +101,10 @@ void main() {
       final game = LudoGameState.initial();
       expect(game.pieces.keys, containsAll(LudoColor.values));
       expect(game.pieces.values.expand((pieces) => pieces), hasLength(16));
-      expect(game.pieces.values.every((pieces) => pieces.every((piece) => piece.position == -1)), isTrue);
+      expect(
+          game.pieces.values
+              .every((pieces) => pieces.every((piece) => piece.position == -1)),
+          isTrue);
     });
 
     test('records valid rolls and rejects invalid or duplicate rolls', () {
@@ -111,25 +120,32 @@ void main() {
 
     test('requires a six to enter from base and keeps the six bonus turn', () {
       final rolledFive = LudoEngine.recordRoll(LudoGameState.initial(), 5);
-      expect(LudoEngine.isValidMove(rolledFive, LudoColor.red, 'red_0', 5), isFalse);
-      expect(LudoEngine.applyMove(rolledFive, LudoColor.red, 'red_0', 5), same(rolledFive));
+      expect(LudoEngine.isValidMove(rolledFive, LudoColor.red, 'red_0', 5),
+          isFalse);
+      expect(LudoEngine.applyMove(rolledFive, LudoColor.red, 'red_0', 5),
+          same(rolledFive));
 
       final rolledSix = LudoEngine.recordRoll(LudoGameState.initial(), 6);
-      final entered = LudoEngine.applyMove(rolledSix, LudoColor.red, 'red_0', 6);
+      final entered =
+          LudoEngine.applyMove(rolledSix, LudoColor.red, 'red_0', 6);
       expect(entered.pieces[LudoColor.red]![0].position, 0);
       expect(entered.currentTurn, LudoColor.red);
       expect(entered.diceValue, isNull);
       expect(entered.consecutiveSixes, 1);
     });
 
-    test('a third consecutive six forfeits the roll without moving a piece', () {
+    test('a third consecutive six forfeits the roll without moving a piece',
+        () {
       final beforeThirdSix = stateWith(consecutiveSixes: 2);
       final afterThirdSix = LudoEngine.recordRoll(beforeThirdSix, 6);
 
       expect(afterThirdSix.currentTurn, LudoColor.green);
       expect(afterThirdSix.diceValue, isNull);
       expect(afterThirdSix.consecutiveSixes, 0);
-      expect(afterThirdSix.pieces[LudoColor.red]!.every((piece) => piece.position == -1), isTrue);
+      expect(
+          afterThirdSix.pieces[LudoColor.red]!
+              .every((piece) => piece.position == -1),
+          isTrue);
       expect(beforeThirdSix.currentTurn, LudoColor.red);
     });
 
@@ -157,7 +173,9 @@ void main() {
       expect(state.pieces[LudoColor.red]![0].position, 4);
     });
 
-    test('returns false for missing pieces, wrong player, wrong die, and finished pieces', () {
+    test(
+        'returns false for missing pieces, wrong player, wrong die, and finished pieces',
+        () {
       final rolled = LudoEngine.recordRoll(
         stateWith(positions: {
           LudoColor.red: {0: 58},
@@ -165,11 +183,16 @@ void main() {
         1,
       );
 
-      expect(LudoEngine.isValidMove(rolled, LudoColor.red, 'missing', 1), isFalse);
-      expect(LudoEngine.isValidMove(rolled, LudoColor.green, 'red_0', 1), isFalse);
-      expect(LudoEngine.isValidMove(rolled, LudoColor.red, 'red_0', 2), isFalse);
-      expect(LudoEngine.isValidMove(rolled, LudoColor.red, 'red_0', 1), isFalse);
-      expect(LudoEngine.applyMove(rolled, LudoColor.red, 'missing', 1), same(rolled));
+      expect(
+          LudoEngine.isValidMove(rolled, LudoColor.red, 'missing', 1), isFalse);
+      expect(
+          LudoEngine.isValidMove(rolled, LudoColor.green, 'red_0', 1), isFalse);
+      expect(
+          LudoEngine.isValidMove(rolled, LudoColor.red, 'red_0', 2), isFalse);
+      expect(
+          LudoEngine.isValidMove(rolled, LudoColor.red, 'red_0', 1), isFalse);
+      expect(LudoEngine.applyMove(rolled, LudoColor.red, 'missing', 1),
+          same(rolled));
     });
 
     test('requires an exact roll to finish and declares a winner', () {
@@ -177,17 +200,23 @@ void main() {
         LudoColor.red: {0: 57, 1: 58, 2: 58, 3: 58},
       });
       final tooLarge = LudoEngine.recordRoll(beforeFinish, 2);
-      expect(LudoEngine.isValidMove(tooLarge, LudoColor.red, 'red_0', 2), isFalse);
+      expect(
+          LudoEngine.isValidMove(tooLarge, LudoColor.red, 'red_0', 2), isFalse);
 
       final exactRoll = LudoEngine.recordRoll(beforeFinish, 1);
-      final finished = LudoEngine.applyMove(exactRoll, LudoColor.red, 'red_0', 1);
-      expect(finished.pieces[LudoColor.red]!.every((piece) => piece.position == 58), isTrue);
+      final finished =
+          LudoEngine.applyMove(exactRoll, LudoColor.red, 'red_0', 1);
+      expect(
+          finished.pieces[LudoColor.red]!
+              .every((piece) => piece.position == 58),
+          isTrue);
       expect(finished.winner, LudoColor.red);
       expect(finished.diceValue, isNull);
       expect(LudoEngine.recordRoll(finished, 6), same(finished));
     });
 
-    test('captures an opponent and allows that piece to re-enter from base', () {
+    test('captures an opponent and allows that piece to re-enter from base',
+        () {
       final state = stateWith(positions: {
         LudoColor.red: {0: 4},
         LudoColor.green: {0: 44},
@@ -260,7 +289,8 @@ void main() {
       final firstRoll = LudoEngine.rollDice(random: Random(42));
       expect(LudoEngine.rollDice(random: Random(42)), firstRoll);
       for (var seed = 0; seed < 100; seed++) {
-        expect(LudoEngine.rollDice(random: Random(seed)), inInclusiveRange(1, 6));
+        expect(
+            LudoEngine.rollDice(random: Random(seed)), inInclusiveRange(1, 6));
       }
     });
 
@@ -270,15 +300,19 @@ void main() {
         LudoColor.green: {0: 44, 1: 44},
       });
       final rolledTwo = LudoEngine.recordRoll(state, 2);
-      expect(LudoEngine.isValidMove(rolledTwo, LudoColor.red, 'red_0', 2), isFalse);
+      expect(LudoEngine.isValidMove(rolledTwo, LudoColor.red, 'red_0', 2),
+          isFalse);
 
       final rolledThree = LudoEngine.recordRoll(state, 3);
-      expect(LudoEngine.isValidMove(rolledThree, LudoColor.red, 'red_0', 3), isFalse);
+      expect(LudoEngine.isValidMove(rolledThree, LudoColor.red, 'red_0', 3),
+          isFalse);
       expect(
         LudoEngine.applyMove(rolledThree, LudoColor.red, 'red_0', 3),
         same(rolledThree),
       );
-      expect(state.pieces[LudoColor.green]!.where((piece) => piece.position == 44), hasLength(2));
+      expect(
+          state.pieces[LudoColor.green]!.where((piece) => piece.position == 44),
+          hasLength(2));
     });
   });
 }

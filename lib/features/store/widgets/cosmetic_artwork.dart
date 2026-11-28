@@ -13,12 +13,7 @@ class CosmeticArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = _palette(item.previewStyle);
-    final icon = switch (item.category) {
-      'dice' => Icons.casino_rounded,
-      'pieces' => Icons.circle_rounded,
-      'tiles' => Icons.extension_rounded,
-      _ => Icons.grid_view_rounded,
-    };
+    final artwork = _assetForItem();
 
     return ExcludeSemantics(
       child: Container(
@@ -37,48 +32,56 @@ class CosmeticArtwork extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Positioned(
-              top: -25,
-              left: -18,
-              child: Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white.withOpacity(0.08),
-                ),
-              ),
-            ),
-            if (item.category == 'table')
+            if (item.category == 'table' && artwork != null) ...[
               Positioned.fill(
-                child: Padding(
-                  padding: const EdgeInsets.all(19),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.white.withOpacity(0.2)),
-                    ),
-                    child: Center(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [coral, aqua, gold, const Color(0xFF789BFF)].map((color) => Container(
-                          width: 19,
-                          height: 19,
-                          decoration: BoxDecoration(
-                            color: color.withOpacity(0.92),
-                            shape: BoxShape.circle,
-                            boxShadow: [BoxShadow(color: color.withOpacity(0.35), blurRadius: 9)],
-                          ),
-                        )).toList(),
-                      ),
+                child: Image.asset(artwork, fit: BoxFit.cover),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                      colors: [
+                        palette.first.withOpacity(0.16),
+                        Colors.black.withOpacity(0.5),
+                      ],
                     ),
                   ),
                 ),
               ),
-            if (item.category != 'table')
-              Icon(icon, color: Colors.white.withOpacity(0.22), size: iconSize + 42),
-            Icon(icon, color: Colors.white, size: iconSize, shadows: const [Shadow(color: Colors.black38, blurRadius: 12)]),
+            ] else if (item.category == 'pieces')
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: const ['red', 'blue', 'green', 'yellow']
+                    .map(
+                      (color) => Image.asset(
+                        'assets/images/board_kings/ludo/pawns/pawn_$color.webp',
+                        width: 76,
+                        height: 100,
+                        fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    )
+                    .toList(growable: false),
+              )
+            else if (artwork != null)
+              Image.asset(
+                artwork,
+                width: iconSize + 76,
+                height: iconSize + 76,
+                fit: BoxFit.contain,
+                filterQuality: FilterQuality.high,
+              )
+            else
+              Icon(
+                item.category == 'tiles'
+                    ? Icons.extension_rounded
+                    : Icons.grid_view_rounded,
+                color: Colors.white,
+                size: iconSize + 36,
+                shadows: const [Shadow(color: Colors.black38, blurRadius: 12)],
+              ),
             Positioned(
               bottom: 10,
               right: 11,
@@ -96,6 +99,39 @@ class CosmeticArtwork extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  String? _assetForItem() {
+    const root = 'assets/images/board_kings';
+    if (item.category == 'dice') {
+      final diceStyle = switch (item.previewStyle) {
+        'gold' => 'gold',
+        'crown' => 'obsidian',
+        'crystal' => 'crystal',
+        'flame' => 'flame',
+        'neon' => 'neon',
+        _ => 'classic',
+      };
+      return '$root/ludo/dice/dice_$diceStyle.webp';
+    }
+    if (item.category == 'table') {
+      if (item.gameScope == 'domino') {
+        return switch (item.previewStyle) {
+          'marble' || 'obsidian' || 'regal' || 'classic' =>
+            '$root/domino/table_ebony.webp',
+          _ => '$root/boards/texture_wood.webp',
+        };
+      }
+      final tableStyle = switch (item.previewStyle) {
+        'regal' || 'royal_kings' || 'oak' || 'classic' => 'wood',
+        'crystal' => 'crystal',
+        'forest' || 'emerald' => 'emerald',
+        'galaxy' || 'neon' => 'galaxy',
+        _ => 'wood',
+      };
+      return '$root/boards/texture_$tableStyle.webp';
+    }
+    return null;
   }
 
   List<Color> _palette(String style) => switch (style) {

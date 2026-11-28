@@ -6,7 +6,15 @@ import '../engine/ludo_engine.dart';
 import 'ludo_style.dart';
 
 class LudoTopBar extends StatelessWidget {
-  const LudoTopBar({super.key, required this.currentTurn, required this.timer, required this.soundEnabled, required this.onPause, required this.onToggleSound, required this.onChat, required this.onSettings});
+  const LudoTopBar(
+      {super.key,
+      required this.currentTurn,
+      required this.timer,
+      required this.soundEnabled,
+      required this.onPause,
+      required this.onToggleSound,
+      required this.onChat,
+      required this.onSettings});
 
   final LudoColor currentTurn;
   final String timer;
@@ -28,32 +36,63 @@ class LudoTopBar extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 11),
             decoration: BoxDecoration(
               color: const Color(0xD9161116),
-              border: Border(bottom: BorderSide(color: ludoGold.withOpacity(0.3))),
-              boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 13, offset: Offset(0, 5))],
+              border:
+                  Border(bottom: BorderSide(color: ludoGold.withOpacity(0.3))),
+              boxShadow: const [
+                BoxShadow(
+                    color: Colors.black26, blurRadius: 13, offset: Offset(0, 5))
+              ],
             ),
             child: Row(
               children: [
-                _ToolButton(icon: Icons.pause_rounded, label: 'إيقاف مؤقت', onPressed: onPause, size: toolSize),
+                _ToolButton(
+                    icon: Icons.pause_rounded,
+                    label: 'إيقاف مؤقت',
+                    onPressed: onPause,
+                    size: toolSize),
                 SizedBox(width: gap),
-                _ToolButton(icon: soundEnabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, label: soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت', onPressed: onToggleSound, size: toolSize),
+                _ToolButton(
+                    icon: soundEnabled
+                        ? Icons.volume_up_rounded
+                        : Icons.volume_off_rounded,
+                    label: soundEnabled ? 'كتم الصوت' : 'تشغيل الصوت',
+                    onPressed: onToggleSound,
+                    size: toolSize),
                 SizedBox(width: compact ? 5 : 9),
                 Expanded(
                   child: Container(
                     height: 42,
                     padding: EdgeInsets.symmetric(horizontal: compact ? 6 : 12),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF1A2E52), Color(0xFF10192D)]),
+                      gradient: const LinearGradient(
+                          colors: [Color(0xFF1A2E52), Color(0xFF10192D)]),
                       borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: ludoGold.withOpacity(0.84), width: 1.2),
-                      boxShadow: [BoxShadow(color: accent.withOpacity(0.15), blurRadius: 12)],
+                      border: Border.all(
+                          color: ludoGold.withOpacity(0.84), width: 1.2),
+                      boxShadow: [
+                        BoxShadow(
+                            color: accent.withOpacity(0.15), blurRadius: 12)
+                      ],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.workspace_premium_rounded, color: ludoGold, size: compact ? 15 : 19),
+                        Icon(Icons.workspace_premium_rounded,
+                            color: ludoGold, size: compact ? 15 : 19),
                         SizedBox(width: compact ? 4 : 7),
-                        Flexible(child: Text('دور اللاعب: ${ludoPlayerNames[currentTurn]}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: ludoCream, fontSize: compact ? 11 : 13, fontWeight: FontWeight.w900))),
-                        if (!compact) ...[const SizedBox(width: 7), Icon(Icons.casino_rounded, color: accent, size: 19)],
+                        Flexible(
+                            child: Text(
+                                'دور اللاعب: ${ludoPlayerNames[currentTurn]}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                    color: ludoCream,
+                                    fontSize: compact ? 11 : 13,
+                                    fontWeight: FontWeight.w900))),
+                        if (!compact) ...[
+                          const SizedBox(width: 7),
+                          Icon(Icons.casino_rounded, color: accent, size: 19)
+                        ],
                       ],
                     ),
                   ),
@@ -62,13 +101,35 @@ class LudoTopBar extends StatelessWidget {
                 Container(
                   height: 38,
                   padding: EdgeInsets.symmetric(horizontal: compact ? 5 : 9),
-                  decoration: BoxDecoration(color: const Color(0xFF111625), borderRadius: BorderRadius.circular(21), border: Border.all(color: ludoGold.withOpacity(0.62))),
-                  child: Row(children: [if (!compact) const Icon(Icons.hourglass_bottom_rounded, color: ludoGold, size: 16), if (!compact) const SizedBox(width: 4), Text(timer, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w900, fontFeatures: [FontFeature.tabularFigures()]))]),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF111625),
+                      borderRadius: BorderRadius.circular(21),
+                      border: Border.all(color: ludoGold.withOpacity(0.62))),
+                  child: Row(children: [
+                    if (!compact)
+                      const Icon(Icons.hourglass_bottom_rounded,
+                          color: ludoGold, size: 16),
+                    if (!compact) const SizedBox(width: 4),
+                    Text(timer,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                            fontFeatures: [FontFeature.tabularFigures()]))
+                  ]),
                 ),
                 SizedBox(width: gap),
-                _ToolButton(icon: Icons.chat_bubble_rounded, label: 'الدردشة السريعة', onPressed: onChat, size: toolSize),
+                _ToolButton(
+                    icon: Icons.chat_bubble_rounded,
+                    label: 'الدردشة السريعة',
+                    onPressed: onChat,
+                    size: toolSize),
                 SizedBox(width: gap),
-                _ToolButton(icon: Icons.settings_rounded, label: 'الإعدادات', onPressed: onSettings, size: toolSize),
+                _ToolButton(
+                    icon: Icons.settings_rounded,
+                    label: 'الإعدادات',
+                    onPressed: onSettings,
+                    size: toolSize),
               ],
             ),
           );
@@ -77,7 +138,12 @@ class LudoTopBar extends StatelessWidget {
 }
 
 class LudoRollButton extends StatelessWidget {
-  const LudoRollButton({super.key, required this.value, required this.enabled, required this.onPressed, required this.skin});
+  const LudoRollButton(
+      {super.key,
+      required this.value,
+      required this.enabled,
+      required this.onPressed,
+      required this.skin});
 
   final int? value;
   final bool enabled;
@@ -91,10 +157,27 @@ class LudoRollButton extends StatelessWidget {
       opacity: enabled ? 1 : 0.58,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: enabled ? const [Color(0xFF4DF36B), Color(0xFF08A73F), Color(0xFF04742D)] : const [Color(0xFF63745F), Color(0xFF344936)]),
+          gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: enabled
+                  ? const [
+                      Color(0xFF4DF36B),
+                      Color(0xFF08A73F),
+                      Color(0xFF04742D)
+                    ]
+                  : const [Color(0xFF63745F), Color(0xFF344936)]),
           borderRadius: BorderRadius.circular(28),
           border: Border.all(color: ludoGold, width: 2),
-          boxShadow: [BoxShadow(color: const Color(0xFF17DB4D).withOpacity(enabled ? 0.26 : 0.08), blurRadius: 18, offset: const Offset(0, 5)), const BoxShadow(color: Colors.black38, blurRadius: 8, offset: Offset(0, 5))],
+          boxShadow: [
+            BoxShadow(
+                color:
+                    const Color(0xFF17DB4D).withOpacity(enabled ? 0.26 : 0.08),
+                blurRadius: 18,
+                offset: const Offset(0, 5)),
+            const BoxShadow(
+                color: Colors.black38, blurRadius: 8, offset: Offset(0, 5))
+          ],
         ),
         child: Material(
           type: MaterialType.transparency,
@@ -113,7 +196,17 @@ class LudoRollButton extends StatelessWidget {
                     child: _DiceIcon(value: value, skin: skin),
                   ),
                   const SizedBox(width: 10),
-                  Text(value == null ? 'ارمِ النرد' : 'النتيجة $value', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17, shadows: [Shadow(color: Colors.black45, blurRadius: 5, offset: Offset(0, 1))])),
+                  Text(value == null ? 'ارمِ النرد' : 'النتيجة $value',
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 17,
+                          shadows: [
+                            Shadow(
+                                color: Colors.black45,
+                                blurRadius: 5,
+                                offset: Offset(0, 1))
+                          ])),
                 ],
               ),
             ),
@@ -129,7 +222,14 @@ class _DiceIcon extends StatelessWidget {
   final int? value;
   final String skin;
 
-  static const Map<int, Set<int>> _pips = {1: {4}, 2: {0, 8}, 3: {0, 4, 8}, 4: {0, 2, 6, 8}, 5: {0, 2, 4, 6, 8}, 6: {0, 2, 3, 5, 6, 8}};
+  static const Map<int, Set<int>> _pips = {
+    1: {4},
+    2: {0, 8},
+    3: {0, 4, 8},
+    4: {0, 2, 6, 8},
+    5: {0, 2, 4, 6, 8},
+    6: {0, 2, 3, 5, 6, 8}
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +246,26 @@ class _DiceIcon extends StatelessWidget {
       width: 34,
       height: 34,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.lerp(face, Colors.white, 0.18)!, face, Color.lerp(face, Colors.black, 0.12)!]), borderRadius: BorderRadius.circular(9), border: Border.all(color: ludoGold, width: 1.4), boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 5, offset: Offset(0, 2))]),
+      decoration: ShapeDecoration(
+        gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              Color.lerp(face, Colors.white, 0.18)!,
+              face,
+              Color.lerp(face, Colors.black, 0.12)!
+            ]),
+        shape: style == 'crystal' || style == 'neon' || style == 'flame'
+            ? BeveledRectangleBorder(
+                borderRadius: BorderRadius.circular(7),
+                side: const BorderSide(color: ludoGold, width: 1.4))
+            : RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(style == 'crown' ? 14 : 9),
+                side: const BorderSide(color: ludoGold, width: 1.4)),
+        shadows: const [
+          BoxShadow(color: Colors.black45, blurRadius: 5, offset: Offset(0, 2))
+        ],
+      ),
       child: value == null
           ? Icon(Icons.casino_rounded, size: 23, color: pip)
           : Column(
@@ -180,7 +299,11 @@ class _DiceIcon extends StatelessWidget {
 }
 
 class _ToolButton extends StatelessWidget {
-  const _ToolButton({required this.icon, required this.label, required this.onPressed, this.size = 40});
+  const _ToolButton(
+      {required this.icon,
+      required this.label,
+      required this.onPressed,
+      this.size = 40});
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
@@ -198,7 +321,16 @@ class _ToolButton extends StatelessWidget {
             child: Container(
               width: size,
               height: size,
-              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: ludoGold.withOpacity(0.82), width: 1.3), boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 5, offset: Offset(0, 2))]),
+              decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border:
+                      Border.all(color: ludoGold.withOpacity(0.82), width: 1.3),
+                  boxShadow: const [
+                    BoxShadow(
+                        color: Colors.black38,
+                        blurRadius: 5,
+                        offset: Offset(0, 2))
+                  ]),
               child: Icon(icon, color: ludoCream, size: size * 0.53),
             ),
           ),
@@ -207,7 +339,11 @@ class _ToolButton extends StatelessWidget {
 }
 
 class LudoQuickActionButton extends StatelessWidget {
-  const LudoQuickActionButton({super.key, required this.icon, required this.label, required this.onPressed});
+  const LudoQuickActionButton(
+      {super.key,
+      required this.icon,
+      required this.label,
+      required this.onPressed});
   final IconData icon;
   final String label;
   final VoidCallback onPressed;
@@ -224,7 +360,9 @@ class LudoQuickActionButton extends StatelessWidget {
             child: Container(
               width: 54,
               height: 54,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), border: Border.all(color: ludoGold.withOpacity(0.75))),
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: ludoGold.withOpacity(0.75))),
               child: Icon(icon, color: ludoGold, size: 24),
             ),
           ),
