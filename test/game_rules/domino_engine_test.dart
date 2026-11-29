@@ -61,6 +61,8 @@ void main() {
 
       expect(DominoEngine.hasAnyValidMove(game, game.currentTurnPlayer), isTrue);
       expect(DominoEngine.hasAnyValidMove(game, (game.currentTurnPlayer + 1) % 2), isFalse);
+      expect(DominoEngine.canPlayTile(game, openingTile), isTrue);
+      expect(DominoEngine.canPlayTile(game, otherTile), isFalse);
       expect(DominoEngine.playTile(game, game.currentTurnPlayer, otherTile, false), same(game));
       expect(
         DominoEngine.playTile(game, game.currentTurnPlayer, openingTile, false).board.single.id,
@@ -211,6 +213,18 @@ void main() {
         rightEnd: 5,
       );
       expect(DominoEngine.playTile(inconsistent, 0, tile(1, 2, 3), true), same(inconsistent));
+
+      final disconnectedChain = stateWith(
+        board: [tile(100, 2, 5), tile(101, 4, 6)],
+        hands: {0: [tile(1, 2, 3)], 1: [tile(2, 5, 6)]},
+        currentPlayer: 0,
+        leftEnd: 2,
+        rightEnd: 6,
+      );
+      expect(
+        DominoEngine.playTile(disconnectedChain, 0, tile(1, 2, 3), true),
+        same(disconnectedChain),
+      );
 
       final duplicateIds = stateWith(
         board: [tile(100, 2, 5)],

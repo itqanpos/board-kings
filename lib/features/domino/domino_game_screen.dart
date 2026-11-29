@@ -514,13 +514,20 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(7),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF9B7045), Color(0xFF3D291B), Color(0xFF785331)],
+                        colors: [
+                          _skinAccent(_tableSkin.replaceFirst('domino_table_', '')),
+                          Color.lerp(_tableFill(_tableSkin), Colors.black, 0.24)!,
+                          _tableFill(_tableSkin),
+                        ],
                       ),
                       borderRadius: BorderRadius.circular(23),
-                      border: Border.all(color: gold, width: 1.5),
+                      border: Border.all(
+                        color: _skinAccent(_tableSkin.replaceFirst('domino_table_', '')).withOpacity(0.88),
+                        width: 1.5,
+                      ),
                       boxShadow: const [BoxShadow(color: Colors.black38, blurRadius: 18, offset: Offset(0, 8))],
                     ),
                     child: Container(
@@ -576,7 +583,14 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
                                         duration: const Duration(milliseconds: 280),
                                         curve: Curves.easeOutBack,
                                         builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
-                                        child: DominoTileFace(tile: tile, compact: true, styleId: _tilesSkin.replaceFirst('domino_tiles_', '')),
+                                        child: RotatedBox(
+                                          quarterTurns: 3,
+                                          child: DominoTileFace(
+                                            tile: tile,
+                                            compact: true,
+                                            styleId: _tilesSkin.replaceFirst('domino_tiles_', ''),
+                                          ),
+                                        ),
                                       )),
                                   _DominoDropTarget(
                                     canAccept: (tile) => _isPlayable(tile) && _fitsRight(tile),
@@ -947,7 +961,7 @@ Color _skinAccent(String style) => switch (style) {
   String _tableTexture(String id) => switch (id) {
         'domino_table_oak' || 'domino_table_desert' =>
           'assets/images/board_kings/boards/texture_wood.webp',
-        'domino_table_winter' =>
+        'domino_table_winter' || 'domino_table_marble' =>
           'assets/images/board_kings/boards/texture_crystal.webp',
         _ => 'assets/images/board_kings/domino/table_ebony.webp',
       };

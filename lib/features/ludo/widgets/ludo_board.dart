@@ -177,10 +177,11 @@ class LudoPremiumBoardPainter extends CustomPainter {
     theme.paintTexture(canvas, size, cell);
 
     final baseColors = <Rect, Color>{
-      Rect.fromLTWH(0, 0, cell * 6, cell * 6): ludoPlayerColors[LudoColor.red]!,
-      Rect.fromLTWH(cell * 9, 0, cell * 6, cell * 6):
-          ludoPlayerColors[LudoColor.green]!,
       Rect.fromLTWH(0, cell * 9, cell * 6, cell * 6):
+          ludoPlayerColors[LudoColor.red]!,
+      Rect.fromLTWH(0, 0, cell * 6, cell * 6):
+          ludoPlayerColors[LudoColor.green]!,
+      Rect.fromLTWH(cell * 9, 0, cell * 6, cell * 6):
           ludoPlayerColors[LudoColor.yellow]!,
       Rect.fromLTWH(cell * 9, cell * 9, cell * 6, cell * 6):
           ludoPlayerColors[LudoColor.blue]!,
@@ -355,80 +356,60 @@ class _LudoPawn extends StatelessWidget {
               child: Stack(
                 alignment: Alignment.center,
                 children: [
-                  if (appearanceStyle == 'classic')
-                    Image.asset(
-                      'assets/images/board_kings/ludo/pawns/pawn_${piece.color.name}.webp',
-                      fit: BoxFit.contain,
-                      filterQuality: FilterQuality.high,
-                      errorBuilder: (_, __, ___) => CustomPaint(
-                        size: Size(size * 0.72, size * 0.6),
-                        painter: _PawnBodyPainter(
-                          color: color,
-                          highlighted: highlighted,
-                          skin: appearanceStyle,
-                        ),
-                      ),
-                    )
-                  else ...[
-                    Positioned(
-                        bottom: 1,
-                        child: Container(
-                            width: size * 0.84,
-                            height: size * 0.24,
-                            decoration: BoxDecoration(
-                                gradient: LinearGradient(colors: [
-                                  Color.lerp(color, Colors.white, 0.34)!,
-                                  color,
-                                  Color.lerp(color, Colors.black, 0.3)!
-                                ]),
-                                borderRadius: BorderRadius.circular(99),
-                                border: Border.all(
-                                    color: ludoGold
-                                        .withOpacity(highlighted ? 0.95 : 0.45),
-                                    width: math
-                                        .max(0.6, size * 0.035)
-                                        .toDouble()),
-                                boxShadow: const [
-                                  BoxShadow(
-                                      color: Colors.black45,
-                                      blurRadius: 3,
-                                      offset: Offset(0, 2))
-                                ]))),
-                    Positioned(
-                        bottom: size * 0.16,
-                        child: CustomPaint(
-                            size: Size(size * 0.72, size * 0.6),
-                            painter: _PawnBodyPainter(
-                                color: color,
-                                highlighted: highlighted,
-                                skin: appearanceStyle))),
-                    Positioned(
-                        top: size * 0.02,
-                        child: Container(
-                            width: size * 0.34,
-                            height: size * 0.34,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      Color.lerp(color, Colors.white, 0.62)!,
-                                      color,
-                                      Color.lerp(color, Colors.black, 0.18)!
-                                    ]),
-                                border: Border.all(
-                                    color: Colors.white.withOpacity(0.72),
-                                    width: math
-                                        .max(0.7, size * 0.04)
-                                        .toDouble()),
-                                boxShadow: const [
-                                  BoxShadow(
-                                      color: Colors.black38,
-                                      blurRadius: 3,
-                                      offset: Offset(0, 1))
-                                ]))),
-                  ],
+                  Positioned(
+                      bottom: 1,
+                      child: Container(
+                          width: size * 0.84,
+                          height: size * 0.24,
+                          decoration: BoxDecoration(
+                              gradient: LinearGradient(colors: [
+                                Color.lerp(color, Colors.white, 0.34)!,
+                                color,
+                                Color.lerp(color, Colors.black, 0.3)!
+                              ]),
+                              borderRadius: BorderRadius.circular(99),
+                              border: Border.all(
+                                  color: ludoGold
+                                      .withOpacity(highlighted || appearanceStyle == 'gold' ? 0.95 : 0.45),
+                                  width: math.max(0.6, size * 0.035).toDouble()),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Colors.black45,
+                                    blurRadius: 3,
+                                    offset: Offset(0, 2))
+                              ]))),
+                  Positioned(
+                      bottom: size * 0.16,
+                      child: CustomPaint(
+                          size: Size(size * 0.72, size * 0.6),
+                          painter: _PawnBodyPainter(
+                              color: color,
+                              highlighted: highlighted,
+                              skin: appearanceStyle))),
+                  Positioned(
+                      top: size * 0.02,
+                      child: Container(
+                          width: size * 0.34,
+                          height: size * 0.34,
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    Color.lerp(color, Colors.white, 0.62)!,
+                                    color,
+                                    Color.lerp(color, Colors.black, 0.18)!
+                                  ]),
+                              border: Border.all(
+                                  color: Colors.white.withOpacity(0.72),
+                                  width: math.max(0.7, size * 0.04).toDouble()),
+                              boxShadow: const [
+                                BoxShadow(
+                                    color: Colors.black38,
+                                    blurRadius: 3,
+                                    offset: Offset(0, 1))
+                              ]))),
                   if (highlighted)
                     Positioned(
                         top: 0,

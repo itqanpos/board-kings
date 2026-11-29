@@ -67,7 +67,10 @@ void main() {
         positions.any((point) => point[0] == 6.0 && point[1] == 13.0),
         isFalse,
       );
-      expect(board.LudoEngine.getTokenCoords('red', -1, 0), [1.5, 1.5]);
+      expect(board.LudoEngine.getTokenCoords('red', -1, 0), [1.5, 10.5]);
+      expect(board.LudoEngine.getTokenCoords('green', -1, 0), [1.5, 1.5]);
+      expect(board.LudoEngine.getTokenCoords('yellow', -1, 0), [10.5, 1.5]);
+      expect(board.LudoEngine.getTokenCoords('blue', -1, 0), [10.5, 10.5]);
       expect(board.LudoEngine.getTokenCoords('red', 0, 0), [6.0, 13.0]);
     });
 

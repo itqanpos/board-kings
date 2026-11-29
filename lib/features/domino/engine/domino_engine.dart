@@ -144,9 +144,22 @@ class DominoEngine {
     }
     if (state.board.isEmpty) {
       if (state.leftEnd != null || state.rightEnd != null) return false;
-    } else if (state.leftEnd != state.board.first.left ||
-        state.rightEnd != state.board.last.right) {
-      return false;
+      final openingTileId = state.openingTileId;
+      if (openingTileId != null &&
+          !(state.playerHands[state.currentTurnPlayer] ?? const <DominoTile>[])
+              .any((tile) => tile.id == openingTileId)) {
+        return false;
+      }
+    } else {
+      if (state.leftEnd != state.board.first.left ||
+          state.rightEnd != state.board.last.right) {
+        return false;
+      }
+      for (var index = 1; index < state.board.length; index++) {
+        if (state.board[index - 1].right != state.board[index].left) {
+          return false;
+        }
+      }
     }
 
     final ids = <int>{};
@@ -168,7 +181,9 @@ class DominoEngine {
         tile.left < 0 || tile.left > 6 || tile.right < 0 || tile.right > 6) {
       return false;
     }
-    if (state.board.isEmpty) return true;
+    if (state.board.isEmpty) {
+      return state.openingTileId == null || tile.id == state.openingTileId;
+    }
     return tile.left == state.leftEnd ||
         tile.right == state.leftEnd ||
         tile.left == state.rightEnd ||
@@ -261,6 +276,7 @@ class DominoEngine {
       board: newBoard,
       playerHands: updatedHands,
       currentTurnPlayer: nextPlayer,
+      clearOpeningTileId: state.board.isEmpty,
       leftEnd: newLeft,
       rightEnd: newRight,
       consecutivePasses: 0,
