@@ -137,15 +137,15 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 82,
-                  height: 82,
-                  decoration: BoxDecoration(
-                    color: coral,
-                    borderRadius: BorderRadius.circular(26),
-                    boxShadow: [BoxShadow(color: coral.withOpacity(0.24), blurRadius: 36)],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: Image.asset(
+                    'assets/images/board_kings/board_kings_logo.png',
+                    width: 96,
+                    height: 96,
+                    fit: BoxFit.cover,
+                    semanticLabel: 'شعار Board Kings',
                   ),
-                  child: const Icon(Icons.grid_view_rounded, color: ink, size: 42),
                 ),
                 const SizedBox(height: 22),
                 Text('BOARD KINGS', style: Theme.of(context).textTheme.headlineMedium?.copyWith(letterSpacing: 1.7)),
