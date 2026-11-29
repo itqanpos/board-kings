@@ -177,10 +177,11 @@ class LudoPremiumBoardPainter extends CustomPainter {
     theme.paintTexture(canvas, size, cell);
 
     final baseColors = <Rect, Color>{
-      Rect.fromLTWH(0, 0, cell * 6, cell * 6): ludoPlayerColors[LudoColor.red]!,
-      Rect.fromLTWH(cell * 9, 0, cell * 6, cell * 6):
-          ludoPlayerColors[LudoColor.green]!,
       Rect.fromLTWH(0, cell * 9, cell * 6, cell * 6):
+          ludoPlayerColors[LudoColor.red]!,
+      Rect.fromLTWH(0, 0, cell * 6, cell * 6):
+          ludoPlayerColors[LudoColor.green]!,
+      Rect.fromLTWH(cell * 9, 0, cell * 6, cell * 6):
           ludoPlayerColors[LudoColor.yellow]!,
       Rect.fromLTWH(cell * 9, cell * 9, cell * 6, cell * 6):
           ludoPlayerColors[LudoColor.blue]!,
