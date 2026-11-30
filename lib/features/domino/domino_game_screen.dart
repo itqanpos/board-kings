@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/game_audio.dart';
 import '../../core/local_game_journal.dart';
 import '../../shared/widgets/game_ui.dart';
 import '../game_ai_difficulty.dart';
@@ -116,6 +117,10 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
 
   void _playClick() {
     if (_soundEnabled) unawaited(SystemSound.play(SystemSoundType.click));
+  }
+
+  void _playGameSound(GameSoundEffect effect) {
+    if (_soundEnabled) unawaited(GameAudio.play(effect));
   }
 
   void _undo() {
@@ -238,6 +243,8 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
 
       final player = _player;
       var next = _game;
+      final startingBoardLength = next.board.length;
+      final startingDrawCount = next.drawPile.length;
       while (!DominoEngine.hasAnyValidMove(next, player) &&
           next.drawPile.isNotEmpty) {
         final drawn = DominoEngine.drawTile(next, player);
@@ -256,6 +263,11 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
         next = DominoEngine.passTurn(next, player, widget.playerCount);
       }
 
+      if (next.board.length > startingBoardLength) {
+        _playGameSound(GameSoundEffect.tilePlace);
+      } else if (next.drawPile.length < startingDrawCount) {
+        _playGameSound(GameSoundEffect.tileDraw);
+      }
       if (!identical(next, _game)) _rememberGame();
       setState(() {
         _game = next;
@@ -302,7 +314,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
     final next = DominoEngine.playTile(_game, _player, tile, onLeft);
     if (identical(next, _game)) return;
     _rememberGame();
-    _playClick();
+    _playGameSound(GameSoundEffect.tilePlace);
     setState(() {
       _game = next;
       _selectedTile = null;
@@ -318,7 +330,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
     final next = DominoEngine.drawTile(_game, _player);
     if (identical(next, _game)) return;
     _rememberGame();
-    _playClick();
+    _playGameSound(GameSoundEffect.tileDraw);
     setState(() {
       _game = next;
       _message = DominoEngine.hasAnyValidMove(next, _player)
@@ -359,6 +371,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
   }
 
   void _showWinner(int winner) {
+    _playGameSound(GameSoundEffect.victory);
     unawaited(
       LocalGameJournal.recordResult(
         game: 'domino',

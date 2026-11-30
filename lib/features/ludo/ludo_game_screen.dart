@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/game_audio.dart';
 import '../../core/local_game_journal.dart';
 import 'engine/ludo_ai.dart';
 import 'engine/ludo_engine.dart';
@@ -94,7 +95,10 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       }
 
       var next = _game;
-      if (next.diceValue == null) next = LudoEngine.recordRoll(next, LudoEngine.rollDice());
+      if (next.diceValue == null) {
+        _playGameSound(GameSoundEffect.diceRoll);
+        next = LudoEngine.recordRoll(next, LudoEngine.rollDice());
+      }
       if (next.diceValue == null) {
         setState(() {
           _game = next;
@@ -116,6 +120,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       } else {
         final aiColor = next.currentTurn;
         next = LudoEngine.applyMove(next, aiColor, pieceId, die);
+        _playGameSound(GameSoundEffect.pieceMove);
         setState(() {
           _game = next;
           _message = next.winner == null
@@ -140,9 +145,13 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     if (_soundEnabled) SystemSound.play(SystemSoundType.click);
   }
 
+  void _playGameSound(GameSoundEffect effect) {
+    if (_soundEnabled) unawaited(GameAudio.play(effect));
+  }
+
   void _rollDice() {
     if (_game.diceValue != null || _game.winner != null || (_aiEnabled && _game.currentTurn != LudoColor.red)) return;
-    _playClick();
+    _playGameSound(GameSoundEffect.diceRoll);
     var next = LudoEngine.recordRoll(_game, LudoEngine.rollDice());
     if (next.diceValue == null) {
       setState(() {
@@ -168,7 +177,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     if (_aiEnabled && _game.currentTurn != LudoColor.red) return;
     final die = _game.diceValue;
     if (die == null || !LudoEngine.isValidMove(_game, _game.currentTurn, piece.id, die)) return;
-    _playClick();
+    _playGameSound(GameSoundEffect.pieceMove);
     final next = LudoEngine.applyMove(_game, _game.currentTurn, piece.id, die);
     setState(() {
       _game = next;
@@ -327,6 +336,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   }
 
   void _showWinner(LudoColor winner) {
+    _playGameSound(GameSoundEffect.victory);
     unawaited(
       LocalGameJournal.recordResult(game: 'ludo', playerCount: LudoColor.values.length, winner: _playerName(winner)).catchError((Object _) {}),
     );
