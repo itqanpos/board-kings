@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/local_player_store.dart';
 import '../../shared/widgets/game_ui.dart';
 
 class DominoLobbyScreen extends StatefulWidget {
@@ -12,6 +13,17 @@ class DominoLobbyScreen extends StatefulWidget {
 
 class _DominoLobbyScreenState extends State<DominoLobbyScreen> {
   int _players = 2;
+
+  Future<void> _startLocalGame() async {
+    final profile = await LocalPlayerStore.loadProfile();
+    final players = await LocalPlayerStore.loadPlayers();
+    if (!mounted) return;
+    final names = <String>[profile.name, ...players.map((player) => player.name).where((name) => name != profile.name)];
+    while (names.length < _players) {
+      names.add('لاعب ${names.length + 1}');
+    }
+    context.push('/domino?players=$_players', extra: names.take(_players).toList());
+  }
 
   @override
   Widget build(BuildContext context) => GameScaffold(
@@ -58,7 +70,7 @@ class _DominoLobbyScreenState extends State<DominoLobbyScreen> {
             GameActionButton(
               label: 'ابدأ مباراة محلية',
               icon: Icons.extension_rounded,
-              onPressed: () => context.push('/domino?players=$_players'),
+              onPressed: _startLocalGame,
             ),
           ],
         ),

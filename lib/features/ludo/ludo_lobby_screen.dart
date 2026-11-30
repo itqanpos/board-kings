@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/local_player_store.dart';
 import '../../shared/widgets/game_ui.dart';
 
 class LudoLobbyScreen extends StatelessWidget {
   const LudoLobbyScreen({super.key});
+
+  Future<void> _startLocalGame(BuildContext context) async {
+    final profile = await LocalPlayerStore.loadProfile();
+    final players = await LocalPlayerStore.loadPlayers();
+    if (!context.mounted) return;
+    final names = <String>[profile.name, ...players.map((player) => player.name).where((name) => name != profile.name)];
+    while (names.length < 4) {
+      names.add('لاعب ${names.length + 1}');
+    }
+    context.push('/ludo', extra: names.take(4).toList());
+  }
 
   @override
   Widget build(BuildContext context) => GameScaffold(
@@ -48,10 +60,10 @@ class LudoLobbyScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            GameActionButton(label: 'اللعب السريع المحلي', icon: Icons.bolt_rounded, onPressed: () => context.push('/ludo')),
+            GameActionButton(label: 'اللعب السريع المحلي', icon: Icons.bolt_rounded, onPressed: () => _startLocalGame(context)),
             const SizedBox(height: 9),
             OutlinedButton.icon(
-              onPressed: () => context.push('/ludo'),
+              onPressed: () => _startLocalGame(context),
               icon: const Icon(Icons.people_alt_rounded),
               label: const Text('العب محلياً'),
               style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),

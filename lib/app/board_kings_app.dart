@@ -39,13 +39,21 @@ class _BoardKingsAppState extends State<BoardKingsApp> {
       GoRoute(path: '/games', builder: (context, state) => const GameSelectionScreen()),
       GoRoute(path: '/ludo-lobby', builder: (context, state) => const LudoLobbyScreen()),
       GoRoute(path: '/domino-lobby', builder: (context, state) => const DominoLobbyScreen()),
-      GoRoute(path: '/ludo', builder: (context, state) => const LudoGameScreen()),
+      GoRoute(
+        path: '/ludo',
+        builder: (context, state) => LudoGameScreen(
+          playerNames: state.extra is List<String> ? state.extra as List<String> : null,
+        ),
+      ),
       GoRoute(
         path: '/domino',
         builder: (context, state) {
           final requestedCount = int.tryParse(state.uri.queryParameters['players'] ?? '') ?? 2;
           final playerCount = requestedCount >= 2 && requestedCount <= 4 ? requestedCount : 2;
-          return DominoGameScreen(playerCount: playerCount);
+          return DominoGameScreen(
+            playerCount: playerCount,
+            playerNames: state.extra is List<String> ? state.extra as List<String> : null,
+          );
         },
       ),
       GoRoute(path: '/profile', builder: (context, state) => const ProfileScreen()),
