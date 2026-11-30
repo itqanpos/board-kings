@@ -7,6 +7,7 @@ class LudoPlayerCard extends StatelessWidget {
   const LudoPlayerCard({
     super.key,
     required this.color,
+    required this.name,
     required this.active,
     required this.finishedPieces,
     required this.points,
@@ -16,6 +17,7 @@ class LudoPlayerCard extends StatelessWidget {
   });
 
   final LudoColor color;
+  final String name;
   final bool active;
   final int finishedPieces;
   final int points;
@@ -26,7 +28,6 @@ class LudoPlayerCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = ludoPlayerColors[color]!;
-    final name = ludoPlayerNames[color]!;
     final scale = compact ? 0.9 : 1.0;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 260),

@@ -21,9 +21,10 @@ const List<Color> _seatColors = [
 ];
 
 class DominoGameScreen extends StatefulWidget {
-  const DominoGameScreen({super.key, required this.playerCount});
+  const DominoGameScreen({super.key, required this.playerCount, this.playerNames});
 
   final int playerCount;
+  final List<String>? playerNames;
 
   @override
   State<DominoGameScreen> createState() => _DominoGameScreenState();
@@ -49,7 +50,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
   void initState() {
     super.initState();
     _game = DominoGameState.initial(widget.playerCount, random: Random.secure());
-    _message = 'اللاعب ${_game.currentTurnPlayer + 1} يبدأ بالقطعة الافتتاحية';
+    _message = '${_playerName(_game.currentTurnPlayer)} يبدأ بالقطعة الافتتاحية';
     _startTurnClock();
     _loadEquippedCosmetics();
   }
@@ -71,6 +72,12 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
   }
 
   int get _player => _game.currentTurnPlayer;
+  String _playerName(int index) {
+    final names = widget.playerNames;
+    if (names != null && index >= 0 && index < names.length && names[index].trim().isNotEmpty) return names[index].trim();
+    return 'اللاعب ${index + 1}';
+  }
+
   bool get _isAiTurn => _aiEnabled && _player != 0;
   List<DominoTile> get _activeHand =>
       _isAiTurn ? const [] : _game.playerHands[_player] ?? const [];
@@ -254,8 +261,8 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
         _game = next;
         _selectedTile = null;
         _message = next.winner == null
-            ? 'انتهى دور الذكاء الاصطناعي؛ الآن اللاعب ${next.currentTurnPlayer + 1}'
-            : 'انتهت الجولة؛ الفائز اللاعب ${next.winner! + 1}';
+            ? 'انتهى دور الذكاء الاصطناعي؛ الآن ${_playerName(next.currentTurnPlayer)}'
+            : 'انتهت الجولة؛ الفائز ${_playerName(next.winner!)}';
       });
       _aiBusy = false;
       if (next.winner != null) _showWinner(next.winner!);
@@ -300,8 +307,8 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
       _game = next;
       _selectedTile = null;
       _message = next.winner == null
-          ? 'الدور الآن للاعب ${next.currentTurnPlayer + 1}'
-          : 'انتهت الجولة؛ الفائز اللاعب ${next.winner! + 1}';
+          ? 'الدور الآن ${_playerName(next.currentTurnPlayer)}'
+          : 'انتهت الجولة؛ الفائز ${_playerName(next.winner!)}';
     });
     if (next.winner != null) _showWinner(next.winner!);
     _scheduleAiTurn();
@@ -330,8 +337,8 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
     setState(() {
       _game = next;
       _message = next.winner == null
-          ? 'مرّر اللاعب دوره؛ الآن اللاعب ${next.currentTurnPlayer + 1}'
-          : 'انتهت الجولة؛ الأقل نقاطاً هو اللاعب ${next.winner! + 1}';
+          ? 'مرّر اللاعب دوره؛ الآن ${_playerName(next.currentTurnPlayer)}'
+          : 'انتهت الجولة؛ الأقل نقاطاً هو ${_playerName(next.winner!)}';
     });
     if (next.winner != null) _showWinner(next.winner!);
     _scheduleAiTurn();
@@ -346,7 +353,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
       _selectedTile = null;
       _clockPlayer = _game.currentTurnPlayer;
       _remainingSeconds = 30;
-      _message = 'اللاعب ${_game.currentTurnPlayer + 1} يبدأ بالقطعة الافتتاحية';
+      _message = '${_playerName(_game.currentTurnPlayer)} يبدأ بالقطعة الافتتاحية';
     });
     _scheduleAiTurn();
   }
@@ -356,7 +363,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
       LocalGameJournal.recordResult(
         game: 'domino',
         playerCount: widget.playerCount,
-        winner: 'اللاعب ${winner + 1}',
+        winner: _playerName(winner),
       ).catchError((Object _) {}),
     );
     showDialog<void>(
@@ -365,7 +372,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: panel,
         title: const Text('انتهت الجولة'),
-        content: Text('الفائز هو اللاعب ${winner + 1}.', textAlign: TextAlign.center),
+        content: Text('الفائز هو ${_playerName(winner)}.', textAlign: TextAlign.center),
         actions: [
           TextButton(onPressed: () { Navigator.pop(dialogContext); _restart(); }, child: const Text('جولة جديدة')),
           TextButton(onPressed: () { Navigator.pop(dialogContext); context.pop(); }, child: const Text('إنهاء')),
@@ -467,7 +474,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
               final content = Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                _TurnSummary(player: _player, message: _message, stock: _game.drawPile.length, seconds: _remainingSeconds),
+                _TurnSummary(player: _player, playerName: _playerName(_player), message: _message, stock: _game.drawPile.length, seconds: _remainingSeconds),
                 const SizedBox(height: 10),
                 Row(
                   children: List.generate(widget.playerCount, (index) {
@@ -496,7 +503,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
                               children: [
                                 Container(width: 7, height: 7, decoration: BoxDecoration(color: accent, shape: BoxShape.circle)),
                                 const SizedBox(width: 4),
-                                Flexible(child: Text('لاعب ${index + 1}', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? accent : Colors.white, fontSize: 10, fontWeight: FontWeight.w900))),
+                                Flexible(child: Text(_playerName(index), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: active ? accent : Colors.white, fontSize: 10, fontWeight: FontWeight.w900))),
                               ],
                             ),
                             const SizedBox(height: 5),
@@ -620,7 +627,7 @@ class _DominoGameScreenState extends State<DominoGameScreen> {
                   child: Text(
                     _isAiTurn
                         ? 'الذكاء الاصطناعي يفكر...'
-                        : 'يد اللاعب ${_player + 1}  •  ${_activeHand.length} قطع',
+                        : 'يد ${_playerName(_player)}  •  ${_activeHand.length} قطع',
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800),
                   ),
                 ),
@@ -711,8 +718,9 @@ class _DominoDropTarget extends StatelessWidget {
 }
 
 class _TurnSummary extends StatelessWidget {
-  const _TurnSummary({required this.player, required this.message, required this.stock, required this.seconds});
+  const _TurnSummary({required this.player, required this.playerName, required this.message, required this.stock, required this.seconds});
   final int player;
+  final String playerName;
   final String message;
   final int stock;
   final int seconds;
@@ -744,7 +752,7 @@ class _TurnSummary extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text('دور اللاعب ${player + 1}', style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w900)),
+                    Text('دور $playerName', style: TextStyle(color: accent, fontSize: 12, fontWeight: FontWeight.w900)),
                     const SizedBox(width: 7),
                     Container(padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), decoration: BoxDecoration(color: accent.withOpacity(0.14), borderRadius: BorderRadius.circular(20)), child: Text('يلعب الآن', style: TextStyle(color: accent, fontSize: 9, fontWeight: FontWeight.w800))),
                   ],

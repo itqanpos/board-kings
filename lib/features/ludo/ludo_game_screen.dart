@@ -15,7 +15,9 @@ import 'widgets/ludo_player_card.dart';
 import 'widgets/ludo_style.dart';
 
 class LudoGameScreen extends StatefulWidget {
-  const LudoGameScreen({super.key});
+  const LudoGameScreen({super.key, this.playerNames});
+
+  final List<String>? playerNames;
 
   @override
   State<LudoGameScreen> createState() => _LudoGameScreenState();
@@ -40,6 +42,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
   @override
   void initState() {
     super.initState();
+    _message = 'ارمِ النرد لبدء دور اللاعب ${_playerName(_game.currentTurn)}';
     _loadEquippedCosmetics();
     _roundClock.start();
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
@@ -63,6 +66,12 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         _piecesSkin = items['pieces'] ?? _piecesSkin;
       });
     } catch (_) {}
+  }
+
+  String _playerName(LudoColor color) {
+    final names = widget.playerNames;
+    if (names != null && color.index < names.length && names[color.index].trim().isNotEmpty) return names[color.index].trim();
+    return ludoPlayerNames[color]!;
   }
 
   List<LudoPiece> get _legalPieces {
@@ -89,7 +98,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       if (next.diceValue == null) {
         setState(() {
           _game = next;
-          _message = 'ثلاثة أرقام ٦ متتالية؛ انتقل الدور إلى ${ludoPlayerNames[next.currentTurn]}';
+          _message = 'ثلاثة أرقام ٦ متتالية؛ انتقل الدور إلى ${_playerName(next.currentTurn)}';
         });
         _aiBusy = false;
         _scheduleAiTurn();
@@ -102,7 +111,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         next = LudoEngine.skipIfNoLegalMove(next);
         setState(() {
           _game = next;
-          _message = 'لا توجد حركة قانونية بالرقم $die؛ الدور التالي ${ludoPlayerNames[next.currentTurn]}';
+          _message = 'لا توجد حركة قانونية بالرقم $die؛ الدور التالي ${_playerName(next.currentTurn)}';
         });
       } else {
         final aiColor = next.currentTurn;
@@ -110,8 +119,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
         setState(() {
           _game = next;
           _message = next.winner == null
-              ? 'حرّك الذكاء الاصطناعي قطعة اللاعب ${ludoPlayerNames[aiColor]}'
-              : 'فاز اللاعب ${ludoPlayerNames[next.winner!]}!';
+              ? 'حرّك الذكاء الاصطناعي قطعة اللاعب ${_playerName(aiColor)}'
+              : 'فاز اللاعب ${_playerName(next.winner!)}!';
         });
       }
       _aiBusy = false;
@@ -138,7 +147,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     if (next.diceValue == null) {
       setState(() {
         _game = next;
-        _message = 'ثلاثة أرقام ٦ متتالية؛ انتقل الدور إلى ${ludoPlayerNames[next.currentTurn]}';
+        _message = 'ثلاثة أرقام ٦ متتالية؛ انتقل الدور إلى ${_playerName(next.currentTurn)}';
       });
       _scheduleAiTurn();
       return;
@@ -149,7 +158,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     setState(() {
       _game = next;
       _message = next.diceValue == null
-          ? 'لا توجد حركة قانونية بالرقم $rolledValue؛ الدور التالي ${ludoPlayerNames[next.currentTurn]}'
+          ? 'لا توجد حركة قانونية بالرقم $rolledValue؛ الدور التالي ${_playerName(next.currentTurn)}'
           : 'ظهر الرقم $rolledValue؛ اختر قطعة مضيئة للتحرك';
     });
     _scheduleAiTurn();
@@ -166,8 +175,8 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       _message = next.winner == null
           ? (next.currentTurn == piece.color
               ? 'حركة موفقة؛ لديك دور إضافي. ارمِ النرد مجدداً.'
-              : 'انتهى الدور؛ اللاعب ${ludoPlayerNames[next.currentTurn]} يلعب الآن.')
-          : 'فاز اللاعب ${ludoPlayerNames[next.winner!]}!';
+              : 'انتهى الدور؛ اللاعب ${_playerName(next.currentTurn)} يلعب الآن.')
+          : 'فاز اللاعب ${_playerName(next.winner!)}!';
     });
     if (next.winner != null) _showWinner(next.winner!);
     _scheduleAiTurn();
@@ -241,7 +250,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
     if (selected == null || !mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${ludoPlayerNames[_game.currentTurn]}: $selected'), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
+      ..showSnackBar(SnackBar(content: Text('${_playerName(_game.currentTurn)}: $selected'), behavior: SnackBarBehavior.floating, duration: const Duration(seconds: 2)));
   }
 
   Future<void> _showSettings() async {
@@ -309,7 +318,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: ludoPanel,
-        title: Text(ludoPlayerNames[color]!, textAlign: TextAlign.center, style: TextStyle(color: ludoPlayerColors[color], fontWeight: FontWeight.w900)),
+        title: Text(_playerName(color), textAlign: TextAlign.center, style: TextStyle(color: ludoPlayerColors[color], fontWeight: FontWeight.w900)),
         content: Text('قطع في المسار: $onTrack\nقطع وصلت للنهاية: $finished من 4', textAlign: TextAlign.center, style: const TextStyle(height: 1.7)),
         actionsAlignment: MainAxisAlignment.center,
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
@@ -319,7 +328,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   void _showWinner(LudoColor winner) {
     unawaited(
-      LocalGameJournal.recordResult(game: 'ludo', playerCount: LudoColor.values.length, winner: ludoPlayerNames[winner]!).catchError((Object _) {}),
+      LocalGameJournal.recordResult(game: 'ludo', playerCount: LudoColor.values.length, winner: _playerName(winner)).catchError((Object _) {}),
     );
     showDialog<void>(
       context: context,
@@ -327,7 +336,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: ludoPanel,
         title: const Text('انتهت الجولة'),
-        content: Text('الفائز هو ${ludoPlayerNames[winner]}.', textAlign: TextAlign.center),
+        content: Text('الفائز هو ${_playerName(winner)}.', textAlign: TextAlign.center),
         actions: [
           TextButton(onPressed: () { Navigator.pop(dialogContext); _restart(); }, child: const Text('جولة جديدة')),
           TextButton(onPressed: () { Navigator.pop(dialogContext); context.pop(); }, child: const Text('إنهاء')),
@@ -367,6 +376,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
 
   Widget _playerCard(LudoColor color, {bool compact = false}) => LudoPlayerCard(
         color: color,
+        name: _playerName(color),
         active: color == _game.currentTurn,
         finishedPieces: _finishedCount(color),
         points: _progressPoints(color),
@@ -386,6 +396,7 @@ class _LudoGameScreenState extends State<LudoGameScreen> {
                 children: [
                   LudoTopBar(
                     currentTurn: _game.currentTurn,
+                    playerName: _playerName(_game.currentTurn),
                     timer: _timerText,
                     soundEnabled: _soundEnabled,
                     onPause: _pauseGame,

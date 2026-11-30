@@ -9,6 +9,7 @@ class LudoTopBar extends StatelessWidget {
   const LudoTopBar(
       {super.key,
       required this.currentTurn,
+      required this.playerName,
       required this.timer,
       required this.soundEnabled,
       required this.onPause,
@@ -17,6 +18,7 @@ class LudoTopBar extends StatelessWidget {
       required this.onSettings});
 
   final LudoColor currentTurn;
+  final String playerName;
   final String timer;
   final bool soundEnabled;
   final VoidCallback onPause;
@@ -82,7 +84,7 @@ class LudoTopBar extends StatelessWidget {
                         SizedBox(width: compact ? 4 : 7),
                         Flexible(
                             child: Text(
-                                'دور اللاعب: ${ludoPlayerNames[currentTurn]}',
+                                'دور اللاعب: $playerName',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(

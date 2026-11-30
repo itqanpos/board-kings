@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/local_game_journal.dart';
+import '../../core/local_player_store.dart';
 import '../../shared/widgets/game_ui.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -137,41 +138,46 @@ class _PlayerSummary extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Ink(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF263750), panel]),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.07)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 58,
-                height: 58,
-                decoration: BoxDecoration(color: gold, borderRadius: BorderRadius.circular(20)),
-                child: const Center(child: Text('BK', style: TextStyle(color: ink, fontSize: 20, fontWeight: FontWeight.w900))),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => ValueListenableBuilder<int>(
+        valueListenable: LocalPlayerStore.revision,
+        builder: (context, revision, _) => FutureBuilder<LocalPlayerProfile>(
+          key: ValueKey(revision),
+          future: LocalPlayerStore.loadProfile(),
+          builder: (context, snapshot) {
+            final profile = snapshot.data ?? const LocalPlayerProfile(name: 'لاعب محلي', avatarAsset: LocalPlayerStore.defaultAvatar);
+            return InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(24),
+              child: Ink(
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(colors: [Color(0xFF263750), panel]),
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: Colors.white.withOpacity(0.07)),
+                ),
+                child: Row(
                   children: [
-                    const Text('لاعب محلي', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 5),
-                    const Text('ملف محلي على هذا الجهاز', style: TextStyle(color: mutedText, fontSize: 12)),
-                    const SizedBox(height: 11),
-                    const Text('النتائج والإحصاءات من مبارياتك المكتملة', style: TextStyle(color: mutedText, fontSize: 11)),
+                    CircleAvatar(radius: 29, backgroundImage: AssetImage(profile.avatarAsset)),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(profile.name, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 5),
+                          const Text('ملف محلي على هذا الجهاز', style: TextStyle(color: mutedText, fontSize: 12)),
+                          const SizedBox(height: 11),
+                          const Text('النتائج والإحصاءات من مبارياتك المكتملة', style: TextStyle(color: mutedText, fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Icon(Icons.chevron_left_rounded, color: mutedText),
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
-              const Icon(Icons.chevron_left_rounded, color: mutedText),
-            ],
-          ),
+            );
+          },
         ),
       );
 }
